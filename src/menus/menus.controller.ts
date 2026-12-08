@@ -6,7 +6,6 @@ import { MenusService } from './menus.service.js';
 export class MenusController {
   constructor(private readonly menusService: MenusService) {}
 
-  // วางไว้ก่อน route ที่มี parameter (:id) เสมอ
   @Get('search')
   search(@Query('q') q?: string) {
     return this.menusService.search(q);

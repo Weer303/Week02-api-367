@@ -5,7 +5,6 @@ import { Book, books } from './books.data.js';
 export class BooksService {
     private items: Book[] = [...books];
     private nextId = 11;
-
     findAll(category: string | undefined, page: number, limit: number) {
 
         const filtered = category
@@ -35,7 +34,6 @@ export class BooksService {
         };
 
     }
-
     search(keyword: string) {
         const k = keyword.toLowerCase();
         return this.items.filter((b) => {
@@ -43,7 +41,6 @@ export class BooksService {
             return text.includes(k);
         });
     }
-
     findOne(id: number): Book {
         const book = this.items.find((b) => b.id === id);
         if (!book) {
@@ -51,19 +48,16 @@ export class BooksService {
         }
         return book;
     }
-
     create(input: Omit<Book, 'id'>): Book {
         const book: Book = { id: this.nextId++, ...input };
         this.items.push(book);
         return book;
     }
-
     update(id: number, changes: Partial<Omit<Book, 'id'>>): Book {
         const book = this.findOne(id);
         Object.assign(book, changes);
         return book;
     }
-
     remove(id: number): void {
         const book = this.findOne(id);
         this.items.splice(this.items.indexOf(book), 1);

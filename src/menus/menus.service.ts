@@ -1,17 +1,20 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { CreateMenuDto, MenuItem } from './dto/create-menu.dto.js';
+import { menus } from './menus.data.js';
+import { CreateMenuDto } from './dto/create-menu.dto.js';
+
+export type MenuItem = {
+  id: number;
+  name: string;
+  shop: string;
+  category: string;
+  price: number;
+  spicyLevel: number;
+};
 
 @Injectable()
 export class MenusService {
-  private menus: MenuItem[] = [
-    { id: 1, name: 'Khao Pad Kra Pao Moo', shop: 'Kru Aoy Kitchen', category: 'rice', price: 45, spicyLevel: 3 },
-    { id: 2, name: 'Bamee Moo Daeng', shop: 'Noodle House', category: 'noodle', price: 50, spicyLevel: 1 },
-    { id: 3, name: 'Iced Thai Tea', shop: 'Sweet Corner', category: 'drink', price: 25, spicyLevel: 0 },
-    { id: 4, name: 'Mango Sticky Rice', shop: 'Sweet Corner', category: 'dessert', price: 60, spicyLevel: 0 },
-  ];
+  private menus: MenuItem[] = menus;
 
-  // การกรอง: รับ shop และ maxPrice ส่งมาพร้อมกันได้ ต้องกรองทั้งสองเงื่อนไข
-  // เมื่อ maxPrice ไม่ใช่จำนวนเต็มตั้งแต่ 0 ขึ้นไป ต้องคืนรหัส 400
   findAll(shop?: string, maxPrice?: string): MenuItem[] {
     let parsedMaxPrice: number | undefined;
 
@@ -33,7 +36,6 @@ export class MenusService {
     });
   }
 
-  // การค้นหา: GET /v1/menus/search?q= ค้นจากชื่ออาหารและชื่อร้าน โดยไม่แยกตัวพิมพ์ใหญ่เล็ก
   search(q?: string): MenuItem[] {
     const keyword = (q ?? '').trim().toLowerCase();
     return this.menus.filter(
@@ -51,7 +53,7 @@ export class MenusService {
       id: nextId,
       name: dto.name.trim(),
       shop: dto.shop.trim(),
-      category: dto.category,
+      category: dto.category.trim(),
       price: dto.price,
       spicyLevel: dto.spicyLevel,
     };

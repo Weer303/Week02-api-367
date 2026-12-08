@@ -1,19 +1,19 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import {
-  BOOKING_ROOMS,
-  Booking,
-  BookingRoom,
-  CreateBookingDto,
-} from './dto/create-booking.dto.js';
+import { bookings } from './bookings.data.js';
+import { CreateBookingDto } from './dto/create-booking.dto.js';
+
+export type Booking = {
+  id: number;
+  room: string;
+  bookedBy: string;
+  date: string;
+  startHour: number;
+  hours: number;
+};
 
 @Injectable()
 export class BookingsService {
-  private bookings: Booking[] = [
-    { id: 1, room: 'R301', bookedBy: 'Somchai Jai-dee', date: '2026-12-01', startHour: 9, hours: 2 },
-    { id: 2, room: 'R302', bookedBy: 'Anong Rak-ngan', date: '2026-12-01', startHour: 13, hours: 3 },
-    { id: 3, room: 'R401', bookedBy: 'Somchai Jai-dee', date: '2026-12-02', startHour: 10, hours: 1 },
-    { id: 4, room: 'R402', bookedBy: 'Kanya Meekul', date: '2026-12-03', startHour: 14, hours: 2 },
-  ];
+  private bookings: Booking[] = bookings;
 
   private isValidDateYYYYMMDD(value: string): boolean {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -36,8 +36,6 @@ export class BookingsService {
     );
   }
 
-  // การกรอง: รับ room และ date ส่งมาพร้อมกันได้ ต้องกรองทั้งสองเงื่อนไข
-  // เมื่อ date ไม่ตรงรูปแบบ YYYY-MM-DD หรือ startHour อยู่นอกช่วง 8..18 ต้องคืนรหัส 400
   findAll(room?: string, date?: string, startHour?: string): Booking[] {
     if (date !== undefined && !this.isValidDateYYYYMMDD(date)) {
       throw new BadRequestException('date must be in YYYY-MM-DD format');
@@ -59,7 +57,7 @@ export class BookingsService {
     }
 
     return this.bookings.filter((item) => {
-      const matchRoom = room ? item.room === (room as BookingRoom) : true;
+      const matchRoom = room ? item.room === room : true;
       const matchDate = date ? item.date === date : true;
       const matchStartHour =
         parsedStartHour !== undefined ? item.startHour === parsedStartHour : true;
@@ -67,7 +65,6 @@ export class BookingsService {
     });
   }
 
-  // การค้นหา: GET /v1/bookings/search?q= ค้นจากชื่อผู้จอง โดยไม่แยกตัวพิมพ์ใหญ่เล็ก
   search(q?: string): Booking[] {
     const keyword = (q ?? '').trim().toLowerCase();
     return this.bookings.filter((item) =>
@@ -80,18 +77,12 @@ export class BookingsService {
       throw new BadRequestException('date must be in YYYY-MM-DD format');
     }
 
-    if (
-      roomInvalid(dto.room)
-    ) {
-      throw new BadRequestException('Invalid room');
-    }
-
     const nextId =
       this.bookings.length > 0 ? Math.max(...this.bookings.map((b) => b.id)) + 1 : 1;
 
     const created: Booking = {
       id: nextId,
-      room: dto.room,
+      room: dto.room.trim(),
       bookedBy: dto.bookedBy.trim(),
       date: dto.date,
       startHour: dto.startHour,
@@ -101,8 +92,4 @@ export class BookingsService {
     this.bookings.push(created);
     return created;
   }
-}
-
-function roomInvalid(room: string): boolean {
-  return !BOOKING_ROOMS.includes(room as BookingRoom);
 }

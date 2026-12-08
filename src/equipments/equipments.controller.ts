@@ -6,7 +6,6 @@ import { EquipmentsService } from './equipments.service.js';
 export class EquipmentsController {
   constructor(private readonly equipmentsService: EquipmentsService) {}
 
-  // ต้องอยู่ก่อน route ที่มี parameter (:id) เสมอ
   @Get('search')
   search(@Query('q') q?: string) {
     return this.equipmentsService.search(q);

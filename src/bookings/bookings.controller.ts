@@ -6,7 +6,6 @@ import { CreateBookingDto } from './dto/create-booking.dto.js';
 export class BookingsController {
   constructor(private readonly bookingsService: BookingsService) {}
 
-  // วางไว้ก่อน route ที่มี parameter (:id) เสมอ
   @Get('search')
   search(@Query('q') q?: string) {
     return this.bookingsService.search(q);
